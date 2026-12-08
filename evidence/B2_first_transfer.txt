@@ -1,0 +1,98 @@
+# B2 accounts and first transfer — 2026-12-09T00:39:01+05:00
+## Create Alice
+{
+    "account_id": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+    "owner_name": "Alice-CWFB-23067703-RUN01",
+    "balance": "1000.00",
+    "run_id": "CWFB-23067703-RUN01"
+}
+## Create Bob
+{
+    "account_id": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+    "owner_name": "Bob-CWFB-23067703-RUN01",
+    "balance": "100.00",
+    "run_id": "CWFB-23067703-RUN01"
+}
+## Accounts before transfer
+[
+    {
+        "account_id": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+        "owner_name": "Alice-CWFB-23067703-RUN01",
+        "balance": "1000.00"
+    },
+    {
+        "account_id": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+        "owner_name": "Bob-CWFB-23067703-RUN01",
+        "balance": "100.00"
+    }
+]
+## POST /transfers (key pay-CWFB-23067703-RUN01-001)
+{
+    "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+    "run_id": "CWFB-23067703-RUN01",
+    "idempotency_key": "pay-CWFB-23067703-RUN01-001",
+    "from_account": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+    "to_account": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+    "amount": "25.00",
+    "status": "RECEIPT_PENDING",
+    "receipt": {
+        "file_id": "e442212b-da1e-4806-9516-2e7dd32ef5a3",
+        "run_id": "CWFB-23067703-RUN01",
+        "owner_name": "wallet-service",
+        "original_name": "receipt-083c84d5-dd5c-490b-86a2-2bb049b8b011.json",
+        "file_kind": "RECEIPT",
+        "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+        "sha256": null,
+        "size_bytes": null,
+        "status": "PENDING"
+    }
+}
+## Accounts after transfer
+[
+    {
+        "account_id": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+        "owner_name": "Alice-CWFB-23067703-RUN01",
+        "balance": "975.00"
+    },
+    {
+        "account_id": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+        "owner_name": "Bob-CWFB-23067703-RUN01",
+        "balance": "125.00"
+    }
+]
+## Ledger
+[
+    {
+        "entry_id": "6cca2a5b-6ffb-4921-a74c-59792a8162ec",
+        "account_id": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+        "direction": "CREDIT",
+        "amount": "25.00"
+    },
+    {
+        "entry_id": "54916714-728d-4b0b-8392-5d15b3c4f27a",
+        "account_id": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+        "direction": "DEBIT",
+        "amount": "25.00"
+    }
+]
+## Transfer + receipt metadata
+{
+    "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+    "run_id": "CWFB-23067703-RUN01",
+    "idempotency_key": "pay-CWFB-23067703-RUN01-001",
+    "from_account": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+    "to_account": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+    "amount": "25.00",
+    "status": "RECEIPT_READY",
+    "receipt": {
+        "file_id": "e442212b-da1e-4806-9516-2e7dd32ef5a3",
+        "run_id": "CWFB-23067703-RUN01",
+        "owner_name": "wallet-service",
+        "original_name": "receipt-083c84d5-dd5c-490b-86a2-2bb049b8b011.json",
+        "file_kind": "RECEIPT",
+        "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+        "sha256": "1e4fd9d5998e58f56541bcb0b309792ebeba5ce808f792e6b505d43797de813c",
+        "size_bytes": 498,
+        "status": "BACKED_UP"
+    }
+}

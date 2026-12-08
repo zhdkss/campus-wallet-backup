@@ -1,0 +1,45 @@
+# B4 receipt and backup — 2026-12-09T00:39:20+05:00
+RECEIPT_FILE_ID=e442212b-da1e-4806-9516-2e7dd32ef5a3
+## Catalogue
+{
+    "file": {
+        "file_id": "e442212b-da1e-4806-9516-2e7dd32ef5a3",
+        "run_id": "CWFB-23067703-RUN01",
+        "owner_name": "wallet-service",
+        "original_name": "receipt-083c84d5-dd5c-490b-86a2-2bb049b8b011.json",
+        "file_kind": "RECEIPT",
+        "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+        "sha256": "1e4fd9d5998e58f56541bcb0b309792ebeba5ce808f792e6b505d43797de813c",
+        "size_bytes": 498,
+        "status": "BACKED_UP"
+    },
+    "backup_job": {
+        "status": "VERIFIED",
+        "worker_id": "worker-2",
+        "attempts": 1,
+        "last_error": null
+    }
+}
+## Hash comparison
+1e4fd9d5998e58f56541bcb0b309792ebeba5ce808f792e6b505d43797de813c *receipt-original.json
+1e4fd9d5998e58f56541bcb0b309792ebeba5ce808f792e6b505d43797de813c *receipt-backup.json
+## receipt-original.json
+{
+    "amount": "25.00",
+    "from_account": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+    "ledger": [
+        {
+            "account_id": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+            "amount": "25.00",
+            "direction": "CREDIT"
+        },
+        {
+            "account_id": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+            "amount": "25.00",
+            "direction": "DEBIT"
+        }
+    ],
+    "run_id": "CWFB-23067703-RUN01",
+    "to_account": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+    "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011"
+}

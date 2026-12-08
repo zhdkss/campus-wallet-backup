@@ -1,0 +1,45 @@
+# B3 idempotency and concurrency — 2026-12-09T00:39:14+05:00
+## Repeat same request with key pay-CWFB-23067703-RUN01-001
+{
+    "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+    "run_id": "CWFB-23067703-RUN01",
+    "idempotency_key": "pay-CWFB-23067703-RUN01-001",
+    "from_account": "94688c48-9c32-41f1-b0a6-fd04d5f769c2",
+    "to_account": "ed2cdb1c-9e52-421f-a317-723c62fe47bc",
+    "amount": "25.00",
+    "status": "RECEIPT_READY",
+    "receipt": {
+        "file_id": "e442212b-da1e-4806-9516-2e7dd32ef5a3",
+        "run_id": "CWFB-23067703-RUN01",
+        "owner_name": "wallet-service",
+        "original_name": "receipt-083c84d5-dd5c-490b-86a2-2bb049b8b011.json",
+        "file_kind": "RECEIPT",
+        "transfer_id": "083c84d5-dd5c-490b-86a2-2bb049b8b011",
+        "sha256": "1e4fd9d5998e58f56541bcb0b309792ebeba5ce808f792e6b505d43797de813c",
+        "size_bytes": 498,
+        "status": "BACKED_UP"
+    }
+}
+original transfer_id: 083c84d5-dd5c-490b-86a2-2bb049b8b011
+repeat   transfer_id: 083c84d5-dd5c-490b-86a2-2bb049b8b011
+## Balances after repeat (must still be 975.00 / 125.00)
+Alice-CWFB-23067703-RUN01 975.00
+Bob-CWFB-23067703-RUN01 125.00
+## Ledger entries for transfer (must be 2)
+2
+## Race: poor=5358ccda-7b8c-4653-9a90-473e9fdd627c (100.00) sends 80.00 twice concurrently
+A HTTP 201 at 0.172897s
+B HTTP 409 at 0.121631s
+## Response bodies replayed via idempotency keys
+{"transfer_id":"732147f9-0fde-4795-a7c2-821973530d12","run_id":"CWFB-23067703-RUN01","idempotency_key":"race-A-CWFB-23067703-RUN01","from_account":"5358ccda-7b8c-4653-9a90-473e9fdd627c","to_account":"cab2fcdd-d216-4ba6-9591-9e4dcb48ca25","amount":"80.00","status":"RECEIPT_PENDING","receipt":{"file_id":"f9eb512b-da90-4eda-9476-c0b370be8248","run_id":"CWFB-23067703-RUN01","owner_name":"wallet-service","original_name":"receipt-732147f9-0fde-4795-a7c2-821973530d12.json","file_kind":"RECEIPT","transfer_id":"732147f9-0fde-4795-a7c2-821973530d12","sha256":null,"size_bytes":null,"status":"PENDING"}}  [HTTP 201]
+{"detail":"Insufficient balance"}  [HTTP 409]
+## Final balances (poor must be 20.00, not -60.00)
+Poor-CWFB-23067703-RUN01 20.00
+Receiver1-CWFB-23067703-RUN01 80.00
+Receiver2-CWFB-23067703-RUN01 0.00
+## Posted transfers from poor account
+      idempotency_key       | amount |     status      
+----------------------------+--------+-----------------
+ race-A-CWFB-23067703-RUN01 |  80.00 | RECEIPT_PENDING
+(1 row)
+
