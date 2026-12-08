@@ -5,6 +5,11 @@ Git commit at time of runs: a170d40dfc89942974b85cc968359fb8e7bb011d
 Tags: endterm-pre-defense 
 Host: Windows 10 Pro 19045, Docker Desktop 29.5.3, Compose 5.1.4
 Images:
+  campus-wallet-backup-api
+  campus-wallet-backup-backup-worker-1
+  campus-wallet-backup-backup-worker-2
+  coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+  yugabytedb/yugabyte:2026.1.3.2-b1
 Python in API image: Python 3.12.16
 Settings: WORKER_DELAY_SECONDS=0 (10 during B5), LEASE_SECONDS=15, DATABASE_URL=multi-host yb1,yb2,yb3 target_session_attrs=any
 Secrets: ADMIN_TOKEN and MinIO credentials live only in .env (git-ignored); not present in any evidence file.
