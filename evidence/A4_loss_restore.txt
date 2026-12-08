@@ -1,0 +1,41 @@
+# A4 simulated loss and restore — 2026-12-09T00:37:05+05:00
+## Original key
+originals/CWFB-23067703-RUN01/d2e7fe7e-5360-428b-b89b-c598ca6054aa/sample.txt
+## Delete original only
+Deleted original object for the recovery exercise: originals/CWFB-23067703-RUN01/d2e7fe7e-5360-428b-b89b-c598ca6054aa/sample.txt
+## head-object on deleted original (must fail)
+
+aws: [ERROR]: An error occurred (404) when calling the HeadObject operation: Not Found
+## Backup still present
+2026-12-09 00:36:43         49 backups/CWFB-23067703-RUN01/d2e7fe7e-5360-428b-b89b-c598ca6054aa/sample.txt
+## Restore response
+{
+    "file_id": "d2e7fe7e-5360-428b-b89b-c598ca6054aa",
+    "status": "RESTORED",
+    "restored_key": "restored/CWFB-23067703-RUN01/d2e7fe7e-5360-428b-b89b-c598ca6054aa/sample.txt",
+    "sha256": "683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09"
+}
+## Hash comparison
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *sample.txt
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *restored-copy.txt
+RESTORE TEST PASSED
+## Catalogue after restore
+{
+    "file": {
+        "file_id": "d2e7fe7e-5360-428b-b89b-c598ca6054aa",
+        "run_id": "CWFB-23067703-RUN01",
+        "owner_name": "student-a",
+        "original_name": "sample.txt",
+        "file_kind": "UPLOAD",
+        "transfer_id": null,
+        "sha256": "683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09",
+        "size_bytes": 49,
+        "status": "RESTORED"
+    },
+    "backup_job": {
+        "status": "VERIFIED",
+        "worker_id": "worker-1",
+        "attempts": 1,
+        "last_error": null
+    }
+}

@@ -39,6 +39,20 @@ curl http://localhost:8000/health
  
 The health response must contain your own `RUN_ID`.
  
+### Troubleshooting startup
+ 
+- **`PermissionError: ... /home/yugabyte/yb_data/conf`** — the YugabyteDB image runs as user `yugabyte` (uid 10001), but a new named volume is created owned by root because the image has no `yb_data` directory. Fix the ownership of the empty volumes once, then restart:
+ 
+  ```bash
+  for v in yb1 yb2 yb3; do
+    docker run --rm --user root -v campus-wallet-backup_${v}-data:/d \
+      --entrypoint chown yugabytedb/yugabyte:2026.1.3.2-b1 -R 10001:100 /d
+  done
+  docker compose restart yb1
+  ```
+ 
+- **API exits once with `SerializationFailure ... concurrent update`** — the API and the worker both run `init_db()` at the same moment and their DDL statements conflict. `restart: unless-stopped` brings the API back and the second attempt succeeds; no action is needed.
+ 
 ## Final cluster setup
  
 Set the multi-host connection string in `.env`:

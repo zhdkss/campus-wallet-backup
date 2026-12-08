@@ -1,0 +1,40 @@
+# A3 upload and verified backup — 2026-12-09T00:36:45+05:00
+## Upload response
+{
+    "file_id": "d2e7fe7e-5360-428b-b89b-c598ca6054aa",
+    "sha256": "683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09",
+    "status": "UPLOADED",
+    "run_id": "CWFB-23067703-RUN01"
+}
+## Catalogue record
+{
+    "file": {
+        "file_id": "d2e7fe7e-5360-428b-b89b-c598ca6054aa",
+        "run_id": "CWFB-23067703-RUN01",
+        "owner_name": "student-a",
+        "original_name": "sample.txt",
+        "file_kind": "UPLOAD",
+        "transfer_id": null,
+        "sha256": "683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09",
+        "size_bytes": 49,
+        "status": "BACKED_UP"
+    },
+    "backup_job": {
+        "status": "VERIFIED",
+        "worker_id": "worker-1",
+        "attempts": 1,
+        "last_error": null
+    }
+}
+## sha256 of local sample
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *sample.txt
+## Worker log
+2026-12-08 19:36:09,474 INFO starting worker=worker-1 run=CWFB-23067703-RUN01
+2026-12-08 19:36:43,733 INFO backup verified file=d2e7fe7e-5360-428b-b89b-c598ca6054aa attempts=1
+## S3 originals/
+2026-12-09 00:36:42         49 originals/CWFB-23067703-RUN01/d2e7fe7e-5360-428b-b89b-c598ca6054aa/sample.txt
+## S3 backups/
+2026-12-09 00:36:43         49 backups/CWFB-23067703-RUN01/d2e7fe7e-5360-428b-b89b-c598ca6054aa/sample.txt
+## Hash comparison
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *sample.txt
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *backup-copy.txt
