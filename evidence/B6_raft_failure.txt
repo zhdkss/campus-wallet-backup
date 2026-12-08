@@ -1,0 +1,122 @@
+# B6 YugabyteDB/Raft failure experiment — 2026-12-09T00:42:24+05:00
+Leadership is per tablet (Raft group); there is no single database leader. Leaders taken from yb-admin list_tablets (same data as the UI Tablets view at http://localhost:15433).
+
+## Baseline
+-- 00:42:24 yb_servers() via yb1
+ host | node_type 
+------+-----------
+ yb1  | primary
+ yb2  | primary
+ yb3  | primary
+(3 rows)
+
+-- 00:42:24 tablet leaders: baseline
+accounts        leader=yb3:9100 
+transfers       leader=yb2:9100 
+ledger_entries  leader=yb2:9100 
+files           leader=yb1:9100 
+backup_jobs     leader=yb3:9100 
+-- 00:42:26 total balance
+       run_id        | total_balance | accounts 
+---------------------+---------------+----------
+ CWFB-23067703-RUN01 |       1200.00 |        5
+(1 row)
+
+
+## Test 1: one DB node down (stop yb2 during a transfer workload)
+Workload: scripts/load_transfers.py REQUEST_COUNT=300 CONCURRENCY=5 (longer than 50 so the stop happens mid-run)
+-- 00:42:30 docker compose stop yb2
+ Container campus-wallet-backup-yb2-1 Stopped 
+-- 00:48:53 workload result:
+{'requests': 300, 'concurrency': 5, 'seconds': 385.89, 'requests_per_second': 0.78, 'median_ms': 6944.65, 'p95_ms': 7809.01, 'errors': 0}
+-- 00:48:59 yb_servers() via yb1
+ host | node_type 
+------+-----------
+ yb1  | primary
+ yb3  | primary
+(2 rows)
+
+-- 00:48:59 tablet leaders: yb2 down
+accounts        leader=yb3:9100 
+transfers       leader=yb3:9100 
+ledger_entries  leader=yb1:9100 
+files           leader=yb1:9100 
+backup_jobs     leader=yb3:9100 
+00:49:18 /health -> {"status":"ok","run_id":"CWFB-23067703-RUN01"}
+00:49:21 POST /transfers (one-down) -> HTTP 201 in 6.840900s
+-- 00:49:28 total balance
+       run_id        | total_balance | accounts 
+---------------------+---------------+----------
+ CWFB-23067703-RUN01 |       1200.00 |        5
+(1 row)
+
+-- 00:49:29 docker compose start yb2
+ Container campus-wallet-backup-yb2-1 Started 
+-- 00:50:02 yb_servers() via yb1
+ host | node_type 
+------+-----------
+ yb1  | primary
+ yb2  | primary
+ yb3  | primary
+(3 rows)
+
+-- 00:50:03 tablet leaders: yb2 back
+accounts        leader=yb3:9100 
+transfers       leader=yb2:9100 
+ledger_entries  leader=yb2:9100 
+files           leader=yb1:9100 
+backup_jobs     leader=yb3:9100 
+-- 00:50:06 total balance
+       run_id        | total_balance | accounts 
+---------------------+---------------+----------
+ CWFB-23067703-RUN01 |       1200.00 |        5
+(1 row)
+
+
+## Test 2: two DB nodes down (stop yb2 and yb3) — RF3 majority lost
+-- 00:50:06 docker compose stop yb2 yb3
+ Container campus-wallet-backup-yb2-1 Stopped 
+00:50:13 /health -> no response
+00:50:33 POST /transfers (two-down-1) -> HTTP 500 in 6.607076s
+00:50:40 POST /transfers (two-down-2) -> HTTP 500 in 6.625837s
+-- 00:50:46 read via yb1 (may fail/time out):
+ysqlsh: error: connection to server at "yb1" (172.30.0.3), port 5433 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+## Test 3: recovery (start yb2 and yb3, wait for health)
+-- 00:50:47 docker compose start yb2 yb3
+ Container campus-wallet-backup-yb2-1 Started 
+00:51:17 /health -> {"status":"ok","run_id":"CWFB-23067703-RUN01"}
+-- 00:51:17 yb_servers() via yb1
+ host | node_type 
+------+-----------
+ yb1  | primary
+ yb2  | primary
+ yb3  | primary
+(3 rows)
+
+-- 00:51:18 tablet leaders: recovered
+accounts        leader=yb3:9100 
+transfers       leader=yb3:9100 
+ledger_entries  leader=yb3:9100 
+files           leader=yb3:9100 
+backup_jobs     leader=yb2:9100 
+00:51:20 POST /transfers (recovered) -> HTTP 201 in 0.262739s
+-- 00:51:20 total balance
+       run_id        | total_balance | accounts 
+---------------------+---------------+----------
+ CWFB-23067703-RUN01 |       1200.00 |        5
+(1 row)
+
+-- 00:51:21 did any two-down transfer commit? (expected: none, or only ones that got HTTP 201)
+         idempotency_key          |    status     
+----------------------------------+---------------
+ b6-one-down-CWFB-23067703-RUN01  | RECEIPT_READY
+ b6-recovered-CWFB-23067703-RUN01 | RECEIPT_READY
+(2 rows)
+
+-- ledger reconciliation (must return 0 rows)
+ transfer_id | entries 
+-------------+---------
+(0 rows)
+

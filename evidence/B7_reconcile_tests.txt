@@ -1,0 +1,59 @@
+# B7 reconciliation and integration suite — 2026-12-09T00:51:37+05:00
+## Services
+api	Up 13 minutes (healthy)
+backup-worker-1	Up 9 minutes
+backup-worker-2	Up 9 minutes
+minio	Up 22 minutes
+yb1	Up 17 minutes
+yb2	Up 50 seconds
+yb3	Up 50 seconds
+## Total balance per run
+       run_id        | total_balance 
+---------------------+---------------
+ CWFB-23067703-RUN01 |       1200.00
+(1 row)
+
+## Ledger reconciliation (must return no rows)
+ transfer_id | entries | debits | credits | net 
+-------------+---------+--------+---------+-----
+(0 rows)
+
+## Transfer and ledger counts
+ transfers | ledger_entries 
+-----------+----------------
+       304 |            608
+(1 row)
+
+## Full integration suite
+.F....                                                                   [100%]
+=================================== FAILURES ===================================
+_____________________ test_wallet_transfer_and_idempotency _____________________
+wallet = ('461b30d0-aa4c-4d44-8cad-0f1502c275f4', 'ae349d8e-d53f-4cc1-93b4-7324669333be')
+    def test_wallet_transfer_and_idempotency(wallet):
+        sender, receiver = wallet
+        key = f"test-{uuid.uuid4()}"
+        first = transfer(sender, receiver, 25, key)
+        second = transfer(sender, receiver, 25, key)
+>       assert first.status_code == 201 and second.status_code == 200
+E       assert (201 == 201 and 201 == 200)
+E        +  where 201 = <Response [201 Created]>.status_code
+E        +  and   201 = <Response [201 Created]>.status_code
+tests/test_integration.py:54: AssertionError
+=============================== warnings summary ===============================
+tests/test_integration.py::test_upload_backup_loss_and_restore
+tests/test_integration.py::test_upload_backup_loss_and_restore
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_integration.py::test_wallet_transfer_and_idempotency - asse...
+1 failed, 5 passed, 2 warnings in 34.29s
+
+## Fix applied after the first run
+The first run failed test_wallet_transfer_and_idempotency: a replayed Idempotency-Key returned 201, the test expects 200.
+app/main.py now sets status 200 on both replay paths (existing key found, or a concurrent insert with the same key won). No financial logic changed.
+## Full integration suite — rerun 2026-12-09T00:52:55+05:00
+......                                                                   [100%]
+=============================== warnings summary ===============================
+tests/test_integration.py::test_upload_backup_loss_and_restore
+tests/test_integration.py::test_upload_backup_loss_and_restore
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 2 warnings in 6.88s
