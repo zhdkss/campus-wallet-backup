@@ -1,0 +1,75 @@
+# B8 local Docker Compose deployment — 2026-12-09T00:53:28+05:00
+Deployed from a clean clone of the repository at commit a170d40dfc89942974b85cc968359fb8e7bb011d (folder deploy-checkout), with .env copied in (not committed).
+Compose project name pinned to campus-wallet-backup so the existing named volumes are reused.
+-- 00:53:28 persisted data: before redeploy (old stack)
+files=324 transfers=313 accounts=14 total_balance=4380.00
+sh: line 1: find: command not found
+minio objects: 0
+-- 00:53:29 stop the working-folder stack
+ Network campus-wallet-backup_default Removed 
+-- 00:53:34 docker compose --profile cluster up -d --build (from clean checkout)
+ Container campus-wallet-backup-backup-worker-2-1 Started 
+## docker compose ps
+api	Up 5 seconds (health: starting)
+backup-worker-1	Up 5 seconds
+backup-worker-2	Up 4 seconds
+minio	Up 14 seconds
+yb1	Up 14 seconds
+yb2	Up 15 seconds
+yb3	Up 15 seconds
+## volumes
+campus-wallet-backup_minio-data
+campus-wallet-backup_yb1-data
+campus-wallet-backup_yb2-data
+campus-wallet-backup_yb3-data
+-- 00:53:54 persisted data: after first deploy
+files=324 transfers=313 accounts=14 total_balance=4380.00
+sh: line 1: find: command not found
+minio objects: 0
+-- 00:53:55 smoke: deploy1
+health: {"status":"ok","run_id":"CWFB-23067703-RUN01"}
+transfer: 201
+receipt: RECEIPT_READY BACKED_UP
+restore: RESTORED
+restored bytes match
+
+## Redeploy: down, then up -d
+ Network campus-wallet-backup_default Removed 
+ Container campus-wallet-backup-api-1 Started 
+api	Up 4 seconds (health: starting)
+backup-worker-1	Up 4 seconds
+backup-worker-2	Up 4 seconds
+minio	Up 11 seconds
+yb1	Up 11 seconds
+yb2	Up 11 seconds
+yb3	Up 11 seconds
+-- 00:54:21 persisted data: after redeploy
+files=326 transfers=314 accounts=14 total_balance=4380.00
+sh: line 1: find: command not found
+minio objects: 0
+-- 00:54:23 smoke: redeploy
+health: {"status":"ok","run_id":"CWFB-23067703-RUN01"}
+transfer: 201
+receipt: RECEIPT_READY BACKED_UP
+restore: RESTORED
+restored bytes match
+## Log excerpts
+2026-12-08 19:54:18,843 INFO starting worker=worker-1 run=CWFB-23067703-RUN01
+2026-12-08 19:54:24,413 INFO receipt generated transfer=18d30b1a-3981-4769-9916-84c1ee5a8bb2 sha256=948ccc70c6d061f99c40a28bd7a9dc4008989beea1e8e099be7b28493da18489
+2026-12-08 19:54:27,645 INFO backup verified file=33b4d531-905f-4c8e-99dd-355f0781263e attempts=1
+2026-12-08 19:54:18,842 INFO starting worker=worker-2 run=CWFB-23067703-RUN01
+2026-12-08 19:54:24,364 INFO receipt generated transfer=18d30b1a-3981-4769-9916-84c1ee5a8bb2 sha256=948ccc70c6d061f99c40a28bd7a9dc4008989beea1e8e099be7b28493da18489
+2026-12-08 19:54:25,265 INFO backup verified file=b2c3410e-7163-4a9f-9c9c-415dcc825a62 attempts=1
+INFO:     172.30.0.1:49488 - "GET /files/33b4d531-905f-4c8e-99dd-355f0781263e HTTP/1.1" 200 OK
+INFO:     172.30.0.1:49498 - "POST /files/33b4d531-905f-4c8e-99dd-355f0781263e/restore HTTP/1.1" 200 OK
+INFO:     172.30.0.1:49506 - "GET /files/33b4d531-905f-4c8e-99dd-355f0781263e/download/restored HTTP/1.1" 200 OK
+
+## MinIO persistence check after redeploy (replaces the failed 'find' count above: the MinIO image has no find)
+Objects per prefix in s3://cwfb-23067703-fd653c:
+  originals/: 323
+  backups/: 328
+  restored/: 7
+A3 file uploaded before both redeploys (d2e7fe7e-5360-428b-b89b-c598ca6054aa):
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *demo/sample.txt
+683f9d0ca805fe0763ca2ddc7bceea6bf4636a6b8e7e262de45e4832ce1aba09 *demo/a3-after-redeploy.txt
+Note: both workers logged 'receipt generated' for transfer 18d30b1a… with the same sha256 — receipt generation is deterministic, so the duplicate write is the same key and the same bytes.

@@ -1,0 +1,27 @@
+# Run manifest — generated 2026-12-09T00:55:49+05:00
+RUN_ID=CWFB-23067703-RUN01
+S3_BUCKET=cwfb-23067703-fd653c (local MinIO, private, versioning enabled)
+Git commit at time of runs: a170d40dfc89942974b85cc968359fb8e7bb011d
+Tags: endterm-pre-defense 
+Host: Windows 10 Pro 19045, Docker Desktop 29.5.3, Compose 5.1.4
+Images:
+Python in API image: Python 3.12.16
+Settings: WORKER_DELAY_SECONDS=0 (10 during B5), LEASE_SECONDS=15, DATABASE_URL=multi-host yb1,yb2,yb3 target_session_attrs=any
+Secrets: ADMIN_TOKEN and MinIO credentials live only in .env (git-ignored); not present in any evidence file.
+Evidence files:
+  A1_minio_setup.txt
+  A2_single_node.txt
+  A3_upload_backup.txt
+  A4_loss_restore.txt
+  A5_endterm_test.txt
+  B1_cluster.txt
+  B2_first_transfer.txt
+  B3_idempotency_concurrency.txt
+  B4_receipt.txt
+  B5_lease_recovery.txt
+  B6_raft_failure.txt
+  B7_reconcile_tests.txt
+  B8_deployment.txt
+  B9_load_test.txt
+  run_manifest.txt
+Deviations from Part C: (1) yb*-data volumes chowned to uid 10001 before first start; (2) app/main.py returns 200 on idempotent replay (commit a170d40).
