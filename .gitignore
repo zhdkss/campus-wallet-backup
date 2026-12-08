@@ -2,3 +2,13 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# local demo artefacts
+*.txt.tmp
+demo*.txt
+r-orig.json
+r-back.json
+sample.txt
+backup-copy.txt
+restored-copy.txt
+receipt-*.json
