@@ -1,0 +1,36 @@
+# B5 worker lease recovery — 2026-12-09T00:41:21+05:00  (WORKER_DELAY_SECONDS=10, LEASE_SECONDS=15)
+Method: backup-worker-2 is paused (docker compose pause) only while the new job is claimed, so that worker-1 takes it; worker-2 is unpaused before worker-1 is stopped.
+ Container campus-wallet-backup-backup-worker-2-1 Paused 
+ Container campus-wallet-backup-backup-worker-2-1 Unpaused 
+FILE_ID=01eb95d5-609c-45dd-aa15-71fa0bafa4b6
+-- 00:41:22 1) worker-1 claimed the job
+                job_id                | status  | worker_id | attempts |          lease_until          
+--------------------------------------+---------+-----------+----------+-------------------------------
+ bfdd337c-dd81-4840-bda0-6731ddc4fb6c | RUNNING | worker-1  |        1 | 2026-12-08 19:41:36.881288+00
+(1 row)
+
+-- 00:41:23 2) stopping backup-worker-1 before it finishes
+ Container campus-wallet-backup-backup-worker-1-1 Stopped 
+campus-wallet-backup-backup-worker-1-1 Exited (137) Less than a second ago
+-- 00:41:42 3) after lease expiry (>15s)
+                job_id                | status  | worker_id | attempts |          lease_until          
+--------------------------------------+---------+-----------+----------+-------------------------------
+ bfdd337c-dd81-4840-bda0-6731ddc4fb6c | RUNNING | worker-2  |        2 | 2026-12-08 19:41:53.397986+00
+(1 row)
+
+-- 00:41:50 4) final state
+                job_id                |  status  | worker_id | attempts | lease_until 
+--------------------------------------+----------+-----------+----------+-------------
+ bfdd337c-dd81-4840-bda0-6731ddc4fb6c | VERIFIED | worker-2  |        2 | 
+(1 row)
+
+## Catalogue
+{"file":{"file_id":"01eb95d5-609c-45dd-aa15-71fa0bafa4b6","run_id":"CWFB-23067703-RUN01","owner_name":"student-a","original_name":"lease.txt","file_kind":"UPLOAD","transfer_id":null,"sha256":"7756fb71b1f0ee75d6c1f3c4c257ab5f88b1bf8e303ab4457b2b208dfc41ad68","size_bytes":44,"status":"BACKED_UP"},"backup_job":{"status":"VERIFIED","worker_id":"worker-2","attempts":2,"last_error":null}}
+## backup-worker-2 log
+2026-12-08 19:39:57,208 INFO backup verified file=05d588e0-4918-4458-aaff-1658e70d6315 attempts=1
+2026-12-08 19:40:10,633 INFO backup verified file=41554774-ed35-4e6f-a258-7ec8ea8d16d4 attempts=1
+2026-12-08 19:40:23,272 INFO backup verified file=dd404500-8a09-473d-b962-2d0c56553d6e attempts=1
+2026-12-08 19:40:35,905 INFO backup verified file=759807a9-bf69-420d-aad4-7e2277c6081a attempts=1
+2026-12-08 19:40:48,490 INFO backup verified file=69b14de4-34d6-45f1-a63e-826f750f5214 attempts=1
+2026-12-08 19:41:48,657 INFO backup verified file=01eb95d5-609c-45dd-aa15-71fa0bafa4b6 attempts=2
+ Container campus-wallet-backup-backup-worker-1-1 Started 
