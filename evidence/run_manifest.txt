@@ -3,7 +3,7 @@ Generated after the final B8 deployment, 2026-12-09 (Asia/Almaty, UTC+05:00)
 
 Student name / student ID: Dias Abris / S23067703
 RUN_ID: CWFB-23067703-RUN01
-Git repository: campus-wallet-backup (local repository; [FILL IN REMOTE URL after push])
+Git repository: https://github.com/zhdkss/campus-wallet-backup (public)
 Final commit hash: a170d40dfc89942974b85cc968359fb8e7bb011d (code deployed and tested in B7–B9; later commits add evidence, report and slides only)
 Endterm tag: endterm-pre-defense (fd92fce)
 Host machine (OS, CPU, RAM): Windows 10 Pro 22H2 build 19045, 12th Gen Intel Core i5-12500H (16 logical CPUs), 16 GB RAM
