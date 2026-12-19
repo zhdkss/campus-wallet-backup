@@ -4,8 +4,8 @@ Generated after the final B8 deployment, 2026-12-09 (Asia/Almaty, UTC+05:00)
 Student name / student ID: Dias Abris / S23067703
 RUN_ID: CWFB-23067703-RUN01
 Git repository: https://github.com/zhdkss/campus-wallet-backup (public)
-Final commit hash: a170d40dfc89942974b85cc968359fb8e7bb011d (code deployed and tested in B7–B9; later commits add evidence, report and slides only)
-Endterm tag: endterm-pre-defense (fd92fce)
+Final commit hash: 4791405ec8a94349d42b26b438d7962ce21b830a (code deployed and tested in B7–B9; later commits add evidence, report and slides only)
+Endterm tag: endterm-pre-defense (77295e6)
 Host machine (OS, CPU, RAM): Windows 10 Pro 22H2 build 19045, 12th Gen Intel Core i5-12500H (16 logical CPUs), 16 GB RAM
 Docker / Docker Compose version: Docker Desktop engine 29.5.3 (WSL2 backend) / Docker Compose 5.1.4
 Software versions: YugabyteDB 2026.1.3.2-b1; MinIO coollabsio/minio:RELEASE.2025-10-15T17-29-55Z; Python 3.12.16 (python:3.12-slim); fastapi 0.115.12, uvicorn 0.34.2, psycopg 3.2.9, boto3 1.38.23, pydantic 2.11.3, pytest 8.3.5
@@ -13,7 +13,7 @@ MinIO endpoint (local run: http://localhost:9000): http://localhost:9000 (http:/
 S3 bucket name (mask the middle if required): cwfb-2306****-fd653c (private, versioning enabled, anonymous GET = HTTP 403)
 Test start/end time with timezone: 2026-12-09 00:35:17 – 00:55:49 +05:00 (A1 bucket set-up 2026-12-08 19:05 +05:00)
 
-Integration test result: 6 passed (tests/test_integration.py, 2026-12-09 ~00:53 +05:00). First run: 5 passed, 1 failed (replayed Idempotency-Key returned 201, test expects 200); fixed in a170d40, then 6/6 passed. Endterm test test_upload_backup_loss_and_restore: 1 passed.
+Integration test result: 6 passed (tests/test_integration.py, 2026-12-09 ~00:53 +05:00). First run: 5 passed, 1 failed (replayed Idempotency-Key returned 201, test expects 200); fixed in 4791405, then 6/6 passed. Endterm test test_upload_backup_loss_and_restore: 1 passed.
 Worker-recovery test result: PASS. WORKER_DELAY_SECONDS=10, LEASE_SECONDS=15. Job bfdd337c… claimed RUNNING/worker-1 (attempts 1) at 00:41:22; worker-1 stopped at 00:41:23; at 00:41:42 RUNNING/worker-2 (attempts 2); at 00:41:50 VERIFIED/worker-2 (attempts 2). Worker-2 was paused for ~1 s while the job was claimed so that worker-1 took it.
 DB-node failure test result: One node down (yb2 stopped during 300 transfers at concurrency 5): 0 errors, 300/300 succeeded, median 6944.65 ms, p95 7809.01 ms; yb_servers() showed yb1, yb3; tablet leaders of transfers and ledger_entries moved from yb2 to yb3/yb1. Two nodes down (yb2 + yb3): /health no response, two transfers returned HTTP 500 (6.6 s each), no transfer committed. Recovery: health ok, 3 members, total balance 1200.00 unchanged, ledger reconciliation 0 rows.
 Load-test result summary (50 requests per level, 1.00 transfers, 0 errors at every level):
@@ -23,9 +23,9 @@ Load-test result summary (50 requests per level, 1.00 transfers, 0 errors at eve
 Known limitations: all three DB nodes, MinIO and workers run on one host (no host-level HA); YugabyteDB and MinIO do not commit atomically (receipt is generated after the DB commit by a worker); a persistent Docker volume is not a backup; backups live in the same MinIO bucket as originals; latency rises to ~7 s per request while one node is down because the client resolves every host in the multi-host URL; YugabyteDB image needed a one-time chown of new data volumes.
 
 Local deployment record (complete this part when you finish B8):
-Docker Compose project name: campus-wallet-backup (deployed from a clean clone at a170d40 with -p campus-wallet-backup --profile cluster)
+Docker Compose project name: campus-wallet-backup (deployed from a clean clone at 4791405 with -p campus-wallet-backup --profile cluster)
 Deployment smoke-test results (health, transfer, restore): health ok with RUN_ID; transfer HTTP 201 → RECEIPT_READY, receipt BACKED_UP; upload → VERIFIED → restore RESTORED, restored bytes identical (cmp). Same results after redeploy.
 Redeploy result (data survived the restart): yes. Before: files=324 transfers=313 accounts=14 total_balance=4380.00; after down/up: same rows plus the smoke-test rows (files=326 transfers=314), total_balance=4380.00. The A3 file uploaded before both redeploys still downloads from backups/ with the same SHA-256 683f9d0c…ba09.
 
-Deviations from Part C: (1) yb1/yb2/yb3 data volumes chowned to uid 10001 once before first start (image runs as user yugabyte); (2) app/main.py returns HTTP 200 on an idempotent replay (commit a170d40).
+Deviations from Part C: (1) yb1/yb2/yb3 data volumes chowned to uid 10001 once before first start (image runs as user yugabyte); (2) app/main.py returns HTTP 200 on an idempotent replay (commit 4791405).
 Secrets: ADMIN_TOKEN and MinIO credentials exist only in .env (git-ignored) and appear in no evidence file.
