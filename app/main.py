@@ -6,6 +6,7 @@ from decimal import Decimal
  
 import psycopg
 from fastapi import FastAPI, File, Header, HTTPException, Response, UploadFile
+from botocore.exceptions import ClientError
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
  
@@ -241,10 +242,33 @@ def download_file(file_id: uuid.UUID, copy_kind: str):
     key = row[f"{copy_kind}_key"]
     if not key:
         raise HTTPException(404, f"No {copy_kind} copy is available")
-    response = s3.get_object(Bucket=settings.s3_bucket, Key=key)
+    try:
+        response = s3.get_object(Bucket=settings.s3_bucket, Key=key)
+    except ClientError:
+        raise HTTPException(404, f"The {copy_kind} object is missing from storage")
     return StreamingResponse(response["Body"].iter_chunks(), media_type="application/octet-stream",
         headers={"Content-Disposition": f'attachment; filename="{row["original_name"]}"'})
  
+@app.post("/files/{file_id}/simulate-loss")
+def simulate_loss(file_id: uuid.UUID, x_admin_token: str | None = Header(default=None)):
+    """Demo only: delete the original object to simulate data loss."""
+    require_admin(x_admin_token)
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT f.*,j.status AS job_status FROM files f "
+                    "JOIN backup_jobs j ON j.file_id=f.file_id "
+                    "WHERE f.file_id=%s AND f.run_id=%s", (file_id, settings.run_id))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(404, "File or backup job not found")
+        if row["job_status"] != "VERIFIED":
+            raise HTTPException(409, "Wait until the backup is VERIFIED")
+        delete_object(row["original_key"])
+        cur.execute("UPDATE files SET status='ORIGINAL_LOST',updated_at=now() "
+                    "WHERE file_id=%s", (file_id,))
+        conn.commit()
+    return {"file_id": str(file_id), "status": "ORIGINAL_LOST",
+            "deleted_key": row["original_key"]}
+
 @app.post("/files/{file_id}/restore")
 def restore_file(file_id: uuid.UUID, x_admin_token: str | None = Header(default=None)):
     require_admin(x_admin_token)
